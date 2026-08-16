@@ -1,5 +1,11 @@
 # HireDesk
 
+[![CI](https://github.com/kratos0718/hiredesk-mern/actions/workflows/ci.yml/badge.svg)](https://github.com/kratos0718/hiredesk-mern/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+![Tests](https://img.shields.io/badge/tests-58%20passing-success)
+
 A job portal and applicant tracking system built on the MERN stack. Candidates search and apply
 for roles and track every application through the hiring pipeline; recruiters post jobs, review
 applicants, and move them through stages from a dashboard backed by MongoDB aggregations.

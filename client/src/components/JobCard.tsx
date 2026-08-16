@@ -1,20 +1,24 @@
 import { Link } from 'react-router-dom';
 import { formatRelativeDate, formatSalary, titleCase } from '../lib/format';
 import { Tag } from './ui';
+import { CompanyLogo } from './CompanyLogo';
 import type { Job } from '../types';
 
 export function JobCard({ job }: { job: Job }) {
   return (
     <article className="card p-5 transition-shadow hover:shadow-md">
       <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <Link
-            to={`/jobs/${job._id}`}
-            className="text-base font-semibold text-slate-900 hover:text-brand-700"
-          >
-            {job.title}
-          </Link>
-          <p className="mt-0.5 text-sm text-slate-600">{job.company}</p>
+        <div className="flex min-w-0 gap-3">
+          <CompanyLogo name={job.company} />
+          <div className="min-w-0">
+            <Link
+              to={`/jobs/${job._id}`}
+              className="text-base font-semibold text-slate-900 hover:text-brand-700"
+            >
+              {job.title}
+            </Link>
+            <p className="mt-0.5 text-sm text-slate-600">{job.company}</p>
+          </div>
         </div>
         <span className="shrink-0 text-xs text-slate-400">{formatRelativeDate(job.createdAt)}</span>
       </div>

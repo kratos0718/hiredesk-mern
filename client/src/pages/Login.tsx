@@ -93,7 +93,7 @@ export function Login() {
             <button
               type="button"
               className="btn-secondary flex-1 text-xs"
-              onClick={() => fillDemo('priya@techcorp.in')}
+              onClick={() => fillDemo('priya@quillspan.example')}
             >
               Recruiter
             </button>

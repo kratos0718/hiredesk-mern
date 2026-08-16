@@ -13,7 +13,7 @@ Sign in with a demo account (the login page has one-click buttons for both):
 | Role | Email | Password |
 | --- | --- | --- |
 | Candidate | `abhinav@example.com` | `Password123` |
-| Recruiter | `priya@techcorp.in` | `Password123` |
+| Recruiter | `priya@quillspan.example` | `Password123` |
 
 A job portal and applicant tracking system built on the MERN stack. Candidates search and apply
 for roles and track every application through the hiring pipeline; recruiters post jobs, review
@@ -166,7 +166,7 @@ cp server/.env.example server/.env
 #    Generate a secret with:
 #    node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
-# 3. Load demo data (10 jobs, 8 users, 16 applications)
+# 3. Load demo data (43 jobs, 21 users, ~98 applications)
 npm run seed
 
 # 4. Start the API (:4000) and the client (:5173) together
@@ -227,7 +227,7 @@ After `npm run seed`, every account uses the password `Password123`:
 | Role | Email |
 | --- | --- |
 | Candidate | `abhinav@example.com` |
-| Recruiter | `priya@techcorp.in` |
+| Recruiter | `priya@quillspan.example` |
 | Admin | `admin@hiredesk.dev` |
 
 The login page has one-click buttons that fill in the candidate and recruiter credentials.

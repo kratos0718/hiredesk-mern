@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiRequestError } from '../lib/api';
 import { formatDate, formatSalary, titleCase } from '../lib/format';
 import { ErrorState, FormError, Spinner, Tag } from '../components/ui';
+import { CompanyLogo } from '../components/CompanyLogo';
 import { useAuth } from '../hooks/useAuth';
 import type { Job } from '../types';
 
@@ -54,9 +55,12 @@ export function JobDetail() {
 
       <div className="card mt-4 p-8">
         <div className="flex items-start justify-between gap-6">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">{job.title}</h1>
-            <p className="mt-1 text-slate-600">{job.company}</p>
+          <div className="flex gap-4">
+            <CompanyLogo name={job.company} size="lg" />
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900">{job.title}</h1>
+              <p className="mt-1 text-slate-600">{job.company}</p>
+            </div>
           </div>
           {job.status === 'closed' && (
             <span className="chip bg-red-100 text-red-700">Closed</span>

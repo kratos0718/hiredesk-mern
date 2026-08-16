@@ -54,9 +54,69 @@ export default function App() {
         </Routes>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-6">
-        <div className="mx-auto max-w-6xl px-4 text-center text-sm text-slate-500">
-          HireDesk — a MERN job portal and applicant tracking system.
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-10">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+            <div className="max-w-md">
+              <div className="flex items-center gap-2">
+                <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand-600 text-xs font-bold text-white">
+                  HD
+                </span>
+                <span className="font-semibold text-slate-900">HireDesk</span>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-slate-500">
+                A job portal and applicant tracking system built with MongoDB, Express, React and
+                Node.js. Full-text job search, role-based access, a validated application pipeline,
+                and dashboards backed by MongoDB aggregations.
+              </p>
+            </div>
+
+            <div className="text-sm">
+              <p className="font-medium text-slate-900">Built by Abhinav Tarigoppula</p>
+              <ul className="mt-3 space-y-1.5 text-slate-500">
+                <li>
+                  <a
+                    className="hover:text-brand-700 hover:underline"
+                    href="https://github.com/kratos0718"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    GitHub
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="hover:text-brand-700 hover:underline"
+                    href="https://www.linkedin.com/in/abhinav0702/"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    LinkedIn
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="hover:text-brand-700 hover:underline"
+                    href="https://github.com/kratos0718/hiredesk-mern"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    Source code
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/*
+            These listings are sample data. Saying so plainly costs one line and
+            stops a real job seeker from spending time applying to a vacancy
+            that does not exist.
+          */}
+          <p className="mt-8 border-t border-slate-100 pt-6 text-xs text-slate-400">
+            Portfolio demo · Companies, roles and applicants shown here are fictional sample data,
+            not real vacancies.
+          </p>
         </div>
       </footer>
     </div>

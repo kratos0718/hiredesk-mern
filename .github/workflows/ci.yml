@@ -30,7 +30,7 @@ jobs:
       # mongodb-memory-server downloads a real MongoDB binary; caching it
       # keeps CI from re-fetching ~80 MB on every run.
       - name: Cache MongoDB binary
-        uses: actions/cache@v4.3.0
+        uses: actions/cache@v6
         with:
           path: ~/.cache/mongodb-binaries
           key: ${{ runner.os }}-mongodb-binaries

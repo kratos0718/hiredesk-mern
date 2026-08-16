@@ -100,6 +100,56 @@ describe('POST /api/jobs/:id/apply', () => {
   });
 });
 
+describe('GET /api/applications/:id/resume', () => {
+  async function setup() {
+    const recruiter = await makeUser('recruiter');
+    const candidate = await makeUser('candidate');
+    const job = await seedJob(recruiter.id);
+    const applied = await applyTo(job._id.toString(), candidate.auth);
+    return { recruiter, candidate, applicationId: applied.body.data._id as string };
+  }
+
+  it('returns the uploaded bytes to the recruiter', async () => {
+    const { recruiter, applicationId } = await setup();
+
+    const res = await request(app)
+      .get(`/api/applications/${applicationId}/resume`)
+      .set('Authorization', recruiter.auth);
+
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('application/pdf');
+    expect(res.headers['content-disposition']).toContain('resume.pdf');
+    // Round-trips through MongoDB unchanged.
+    expect(Buffer.from(res.body).equals(RESUME)).toBe(true);
+  });
+
+  it('lets the applicant download their own resume', async () => {
+    const { candidate, applicationId } = await setup();
+    const res = await request(app)
+      .get(`/api/applications/${applicationId}/resume`)
+      .set('Authorization', candidate.auth);
+    expect(res.status).toBe(200);
+  });
+
+  it('forbids an unrelated recruiter', async () => {
+    const { applicationId } = await setup();
+    const outsider = await makeUser('recruiter');
+    const res = await request(app)
+      .get(`/api/applications/${applicationId}/resume`)
+      .set('Authorization', outsider.auth);
+    expect(res.status).toBe(403);
+  });
+
+  it('keeps the resume binary out of the applicant listing', async () => {
+    const { recruiter, applicationId } = await setup();
+    const app_ = await Application.findById(applicationId);
+    // select:false means a normal query never carries the megabytes.
+    expect(app_!.resume.data).toBeUndefined();
+    expect(app_!.resume.filename).toBe('resume.pdf');
+    expect(recruiter).toBeTruthy();
+  });
+});
+
 describe('PATCH /api/applications/:id/status', () => {
   async function setup() {
     const recruiter = await makeUser('recruiter');

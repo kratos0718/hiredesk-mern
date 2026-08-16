@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
-![Tests](https://img.shields.io/badge/tests-58%20passing-success)
+![Tests](https://img.shields.io/badge/tests-63%20passing-success)
 
 A job portal and applicant tracking system built on the MERN stack. Candidates search and apply
 for roles and track every application through the hiring pipeline; recruiters post jobs, review
@@ -180,7 +180,7 @@ docker compose up --build
 | `npm run dev` | API and client together with live reload |
 | `npm run dev:server` | API only, on port 4000 |
 | `npm run dev:client` | Client only, on port 5173 |
-| `npm test` | Server test suite (58 tests) |
+| `npm test` | Server test suite (63 tests) |
 | `npm run build` | Typecheck and compile both workspaces |
 | `npm run lint` | Typecheck both workspaces |
 | `npm run seed` | Reset the database and load demo data |
@@ -204,6 +204,9 @@ half-configured server is worse than one that refuses to start.
 | `REFRESH_TOKEN_TTL` | no | `7d` | Refresh token lifetime |
 | `CLIENT_ORIGIN` | no | `http://localhost:5173` | Allowed CORS origin(s), comma-separated |
 | `MAX_UPLOAD_MB` | no | `5` | Resume upload size cap |
+
+> On macOS, avoid `PORT=5000` — the AirPlay Receiver service already listens there, so the API
+> silently fails to bind. The default of `4000` sidesteps it.
 
 ---
 
@@ -294,14 +297,17 @@ name                          title                          job          → Jo
 email          (unique)       company                        applicant    → User
 password       (bcrypt,       description                    status       (5-stage enum)
                 select:false) location                       coverLetter
-role           (enum)         workMode / type  (enums)       resumeUrl
-headline                      skills           []            history      [{status, at, note}]
-location                      salaryMin / salaryMax
-skills         []             experienceMin
-experienceYears               openings                       SavedJob
-company                       status           (open/closed) ────────
-resumeUrl                     postedBy         → User        user → User
-                              applicantCount   (denormalised) job  → Job
+role           (enum)         workMode / type  (enums)       resume       {filename,
+headline                      skills           []                          contentType,
+location                      salaryMin / salaryMax                        size,
+skills         []             experienceMin                                data (Buffer,
+experienceYears               openings                                     select:false)}
+company                       status           (open/closed) history      [{status, at, note}]
+                              postedBy         → User
+                              applicantCount   (denormalised) SavedJob
+                                                              ────────
+                                                              user → User
+                                                              job  → Job
 ```
 
 ### Indexes
@@ -377,10 +383,13 @@ documents into Node and counting them there.
 independent and hit the same index, so they are issued with `Promise.all` — awaiting them in
 sequence would double the latency of every page load.
 
-**Uploads never trust the client.** Filenames are regenerated from a timestamp plus random bytes,
-so path traversal and collisions are both impossible. MIME type is allowlisted, size is capped, and
-`path.basename()` is applied again on download. An upload whose application fails to save is
-deleted rather than left orphaned on disk.
+**Resumes live in MongoDB, not on disk.** Serverless platforms hand each request a read-only,
+throwaway filesystem, so a resume written during an upload would not exist when a recruiter later
+clicked Download. Multer buffers the file in memory and it is stored on the application document,
+with the binary marked `select: false` so listing applicants never drags megabytes of PDF through
+the query — only the download route asks for it. MIME type is allowlisted, size is capped (which is
+also what makes buffering in memory safe), and the filename is reduced to its base name so a
+crafted upload cannot inject a path into the `Content-Disposition` header.
 
 **Errors are centralised.** One middleware maps `ZodError`, Mongoose `CastError` and
 `ValidationError`, duplicate keys, and Multer failures to the right status code and a consistent
@@ -403,7 +412,7 @@ drop live traffic.
 
 ## Testing
 
-58 tests covering auth, RBAC, job CRUD, search and filtering, the application lifecycle, uploads,
+63 tests covering auth, RBAC, job CRUD, search and filtering, the application lifecycle, uploads,
 and the aggregation endpoints.
 
 ```bash
@@ -416,7 +425,7 @@ constraints, and aggregation semantics. Collections are wiped between tests whil
 
 ```
  Test Files  4 passed (4)
-      Tests  58 passed (58)
+      Tests  63 passed (63)
 ```
 
 What is covered beyond the happy paths:
@@ -452,6 +461,20 @@ Two things to remember in production:
    `sameSite: 'none'`, which is required when the client and API are on different domains.
 2. Set `CLIENT_ORIGIN` to the deployed client URL, or CORS will reject the browser's requests.
 
-Resumes are written to the local filesystem, which is ephemeral on most PaaS hosts. For a
-long-lived deployment, swap the Multer disk storage in `server/src/middleware/upload.ts` for S3 or
-Cloudinary — the interface is isolated to that one file.
+### Deploying to Vercel
+
+`vercel.json` and `api/index.mjs` deploy the whole app — SPA and API — as a single Vercel project.
+The API runs as a serverless function that caches its Mongoose connection on `globalThis`, so a
+reused container does not open a fresh pool on every request and exhaust the Atlas connection cap.
+
+```bash
+vercel login
+vercel link
+vercel env add MONGO_URI production          # Atlas connection string
+vercel env add JWT_ACCESS_SECRET production
+vercel env add JWT_REFRESH_SECRET production
+vercel --prod
+```
+
+Because the SPA and API share one origin, no `CLIENT_ORIGIN` value is needed in this setup and the
+refresh cookie is same-site by default.

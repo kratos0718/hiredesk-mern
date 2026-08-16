@@ -1,8 +1,6 @@
-import fs from 'node:fs/promises';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import { afterAll, afterEach, beforeAll } from 'vitest';
-import { UPLOAD_DIR } from '../src/middleware/upload.js';
 
 let mongod: MongoMemoryServer;
 
@@ -24,16 +22,4 @@ afterEach(async () => {
 afterAll(async () => {
   await mongoose.disconnect();
   await mongod.stop();
-  // The apply tests upload real files; leave the uploads directory as we
-  // found it rather than accumulating junk on every run.
-  await clearUploads();
 });
-
-async function clearUploads(): Promise<void> {
-  const entries = await fs.readdir(UPLOAD_DIR).catch(() => [] as string[]);
-  await Promise.all(
-    entries
-      .filter((name) => name !== '.gitkeep')
-      .map((name) => fs.unlink(`${UPLOAD_DIR}/${name}`).catch(() => {})),
-  );
-}

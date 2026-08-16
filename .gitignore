@@ -7,7 +7,5 @@ build/
 npm-debug.log*
 .DS_Store
 coverage/
-server/uploads/*
-!server/uploads/.gitkeep
 .vite/
 *.tsbuildinfo

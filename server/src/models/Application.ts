@@ -22,13 +22,20 @@ export const STATUS_TRANSITIONS: Record<ApplicationStatus, ApplicationStatus[]> 
   rejected: [],
 };
 
+export interface IResume {
+  filename: string;
+  contentType: string;
+  size: number;
+  data: Buffer;
+}
+
 export interface IApplication extends Document {
   _id: Types.ObjectId;
   job: Types.ObjectId;
   applicant: Types.ObjectId;
   status: ApplicationStatus;
   coverLetter?: string;
-  resumeUrl: string;
+  resume: IResume;
   history: { status: ApplicationStatus; at: Date; note?: string }[];
   createdAt: Date;
   updatedAt: Date;
@@ -40,7 +47,20 @@ const applicationSchema = new Schema<IApplication>(
     applicant: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     status: { type: String, enum: APPLICATION_STATUS, default: 'applied', index: true },
     coverLetter: { type: String, maxlength: 3000 },
-    resumeUrl: { type: String, required: true },
+    /**
+     * The resume is stored in the document rather than on disk. Serverless
+     * hosts give each invocation a read-only, throwaway filesystem, so a file
+     * written during an upload is gone by the time anyone downloads it.
+     * Uploads are capped well under the 16 MB BSON document limit.
+     */
+    resume: {
+      filename: { type: String, required: true },
+      contentType: { type: String, required: true },
+      size: { type: Number, required: true },
+      // select:false so listing applicants never drags megabytes of PDF
+      // through the query — only the download route asks for it.
+      data: { type: Buffer, required: true, select: false },
+    },
     history: {
       type: [
         {

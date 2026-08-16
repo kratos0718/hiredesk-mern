@@ -33,6 +33,14 @@ export async function makeUser(role: Role = 'candidate'): Promise<TestUser> {
   return { id: res.body.data.user._id, email, token, auth: `Bearer ${token}` };
 }
 
+/** Minimal valid resume subdocument for tests that insert applications directly. */
+export const RESUME_DOC = {
+  filename: 'resume.pdf',
+  contentType: 'application/pdf',
+  size: 12,
+  data: Buffer.from('%PDF-1.4 x'),
+};
+
 export function jobPayload(overrides: Record<string, unknown> = {}) {
   return {
     title: 'Full Stack Developer',

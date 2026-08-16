@@ -1,25 +1,6 @@
-import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
 import multer from 'multer';
 import { ApiError } from '../utils/ApiError.js';
 import { env } from '../config/env.js';
-
-export const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads');
-
-if (!fs.existsSync(UPLOAD_DIR)) {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-  filename: (_req, file, cb) => {
-    // Never reuse the client's filename: it can contain path traversal
-    // sequences, and two candidates uploading "resume.pdf" would collide.
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${ext}`);
-  },
-});
 
 const ALLOWED_MIME = new Set([
   'application/pdf',
@@ -27,8 +8,17 @@ const ALLOWED_MIME = new Set([
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ]);
 
+/**
+ * Resumes are buffered in memory and then written into MongoDB by the
+ * controller. Nothing touches the filesystem: serverless platforms give each
+ * invocation a read-only, ephemeral disk, so a file saved during an upload
+ * would not exist when someone later tries to download it.
+ *
+ * The size limit is what keeps "in memory" safe here — a request cannot
+ * allocate more than MAX_UPLOAD_MB.
+ */
 export const uploadResume = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: env.MAX_UPLOAD_MB * 1024 * 1024, files: 1 },
   fileFilter: (_req, file, cb) => {
     if (!ALLOWED_MIME.has(file.mimetype)) {

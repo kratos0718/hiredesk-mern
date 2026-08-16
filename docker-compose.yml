@@ -28,13 +28,9 @@ services:
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev_access_secret_change_me_please}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev_refresh_secret_change_me_please}
       CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:5173}
-    volumes:
-      # Uploaded resumes survive a container rebuild.
-      - uploads:/app/uploads
     depends_on:
       mongo:
         condition: service_healthy
 
 volumes:
   mongo-data:
-  uploads:

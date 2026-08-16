@@ -3,12 +3,6 @@ import { APPLICATION_STATUS } from '../models/Application.js';
 
 export const applySchema = z.object({
   coverLetter: z.string().trim().max(3000).optional(),
-  // Candidates who already have a resume on their profile can reuse it
-  // instead of re-uploading a file with every application.
-  useProfileResume: z
-    .union([z.boolean(), z.string()])
-    .optional()
-    .transform((v) => v === true || v === 'true'),
 });
 
 export const updateStatusSchema = z.object({

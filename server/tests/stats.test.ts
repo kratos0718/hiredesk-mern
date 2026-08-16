@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { app, makeUser, seedJob } from './helpers.js';
+import { app, makeUser, seedJob, RESUME_DOC } from './helpers.js';
 import { Application } from '../src/models/Application.js';
 
 describe('GET /api/stats/recruiter', () => {
@@ -13,7 +13,7 @@ describe('GET /api/stats/recruiter', () => {
     await Application.create({
       job: openJob._id,
       applicant: candidate.id,
-      resumeUrl: 'r.pdf',
+      resume: RESUME_DOC,
       status: 'shortlisted',
     });
 
@@ -30,7 +30,7 @@ describe('GET /api/stats/recruiter', () => {
     const recruiter = await makeUser('recruiter');
     const candidate = await makeUser('candidate');
     const job = await seedJob(recruiter.id);
-    await Application.create({ job: job._id, applicant: candidate.id, resumeUrl: 'r.pdf' });
+    await Application.create({ job: job._id, applicant: candidate.id, resume: RESUME_DOC });
 
     const res = await request(app).get('/api/stats/recruiter').set('Authorization', recruiter.auth);
     const trend = res.body.data.trend as { _id: string; count: number }[];
@@ -55,7 +55,7 @@ describe('GET /api/stats/recruiter', () => {
     await Application.create({
       job: theirJob._id,
       applicant: candidate.id,
-      resumeUrl: 'r.pdf',
+      resume: RESUME_DOC,
       status: 'interview',
     });
 
@@ -89,7 +89,7 @@ describe('GET /api/stats/candidate', () => {
         Application.create({
           job: job._id,
           applicant: candidate.id,
-          resumeUrl: 'r.pdf',
+          resume: RESUME_DOC,
           status: statuses[i],
         }),
       ),

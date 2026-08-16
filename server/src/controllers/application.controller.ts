@@ -1,4 +1,3 @@
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { Request, Response } from 'express';
 import {
@@ -7,8 +6,6 @@ import {
   type ApplicationStatus,
 } from '../models/Application.js';
 import { Job } from '../models/Job.js';
-import { User } from '../models/User.js';
-import { UPLOAD_DIR } from '../middleware/upload.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { isDuplicateKeyError } from '../utils/mongoErrors.js';
@@ -28,19 +25,25 @@ export const applyToJob = asyncHandler(async (req: Request, res: Response) => {
   if (!job) throw ApiError.notFound('Job not found');
   if (job.status !== 'open') throw ApiError.badRequest('This job is no longer accepting applications');
 
-  const resumeUrl = await resolveResumeUrl(req, userId);
+  if (!req.file) throw ApiError.badRequest('A resume is required to apply');
 
   let application;
   try {
     application = await Application.create({
       job: job._id,
       applicant: userId,
-      resumeUrl,
+      resume: {
+        // Keep only the base name: the client controls this string and could
+        // otherwise smuggle a path into the Content-Disposition header.
+        filename: path.basename(req.file.originalname),
+        contentType: req.file.mimetype,
+        size: req.file.size,
+        data: req.file.buffer,
+      },
       coverLetter: req.body.coverLetter,
       history: [{ status: 'applied', at: new Date() }],
     });
   } catch (err) {
-    await discardUpload(req);
     if (isDuplicateKeyError(err)) {
       throw ApiError.conflict('You have already applied to this job');
     }
@@ -160,9 +163,12 @@ export const withdrawApplication = asyncHandler(async (req: Request, res: Respon
   res.json({ success: true, message: 'Application withdrawn' });
 });
 
-/** GET /api/applications/:id/resume — streams the resume to the owner or the recruiter. */
+/** GET /api/applications/:id/resume — sends the resume to the owner or the recruiter. */
 export const downloadResume = asyncHandler(async (req: Request, res: Response) => {
-  const application = await Application.findById(req.params.id).populate('job', 'postedBy');
+  // The binary is select:false, so ask for it explicitly on this route only.
+  const application = await Application.findById(req.params.id)
+    .select('+resume.data')
+    .populate('job', 'postedBy');
   if (!application) throw ApiError.notFound('Application not found');
 
   const job = application.job as unknown as { postedBy: { toString(): string } };
@@ -172,39 +178,17 @@ export const downloadResume = asyncHandler(async (req: Request, res: Response) =
     throw ApiError.forbidden('You do not have access to this resume');
   }
 
-  // basename() strips any directory component, so a tampered stored value
-  // cannot walk out of the uploads folder.
-  const filePath = path.join(UPLOAD_DIR, path.basename(application.resumeUrl));
-  try {
-    await fs.access(filePath);
-  } catch {
-    throw ApiError.notFound('Resume file is no longer available');
-  }
+  if (!application.resume?.data) throw ApiError.notFound('Resume is no longer available');
 
-  res.download(filePath);
+  res.setHeader('Content-Type', application.resume.contentType);
+  res.setHeader('Content-Length', application.resume.size);
+  // JSON.stringify quotes the name and escapes anything awkward inside it.
+  res.setHeader(
+    'Content-Disposition',
+    `attachment; filename=${JSON.stringify(application.resume.filename)}`,
+  );
+  res.send(application.resume.data);
 });
-
-async function resolveResumeUrl(req: Request, userId: string): Promise<string> {
-  if (req.file) return req.file.filename;
-
-  if (req.body.useProfileResume) {
-    const user = await User.findById(userId).select('resumeUrl');
-    if (!user?.resumeUrl) {
-      throw ApiError.badRequest('No resume saved on your profile — upload one with this application');
-    }
-    return user.resumeUrl;
-  }
-
-  throw ApiError.badRequest('A resume is required to apply');
-}
-
-/** Removes an orphaned upload when the application it belonged to was not created. */
-async function discardUpload(req: Request): Promise<void> {
-  if (!req.file) return;
-  await fs.unlink(req.file.path).catch(() => {
-    /* the file may already be gone; nothing to recover here */
-  });
-}
 
 function assertOwnsJob(ownerId: string, req: Request): void {
   if (ownerId !== req.user!.id && req.user!.role !== 'admin') {

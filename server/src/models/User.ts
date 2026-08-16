@@ -15,7 +15,6 @@ export interface IUser extends Document {
   skills: string[];
   experienceYears: number;
   company?: string;
-  resumeUrl?: string;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidate: string): Promise<boolean>;
@@ -40,7 +39,6 @@ const userSchema = new Schema<IUser>(
     skills: { type: [String], default: [] },
     experienceYears: { type: Number, default: 0, min: 0, max: 60 },
     company: { type: String, trim: true, maxlength: 100 },
-    resumeUrl: { type: String },
   },
   {
     timestamps: true,

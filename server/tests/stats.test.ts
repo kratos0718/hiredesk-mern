@@ -26,6 +26,26 @@ describe('GET /api/stats/recruiter', () => {
     expect(res.body.data.pipeline.offered).toBe(0);
   });
 
+  it('returns a continuous 30-day trend, zero-filling quiet days', async () => {
+    const recruiter = await makeUser('recruiter');
+    const candidate = await makeUser('candidate');
+    const job = await seedJob(recruiter.id);
+    await Application.create({ job: job._id, applicant: candidate.id, resumeUrl: 'r.pdf' });
+
+    const res = await request(app).get('/api/stats/recruiter').set('Authorization', recruiter.auth);
+    const trend = res.body.data.trend as { _id: string; count: number }[];
+
+    // One slot per day regardless of activity — otherwise a quiet month
+    // renders as two or three enormous bars instead of a sparse series.
+    expect(trend).toHaveLength(30);
+    expect(trend.filter((d) => d.count === 0).length).toBe(29);
+    expect(trend.at(-1)?.count).toBe(1);
+
+    // Dates must be ascending and contiguous.
+    const dates = trend.map((d) => d._id);
+    expect([...dates].sort()).toEqual(dates);
+  });
+
   it("excludes other recruiters' data", async () => {
     const recruiter = await makeUser('recruiter');
     const other = await makeUser('recruiter');

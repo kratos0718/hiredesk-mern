@@ -57,6 +57,25 @@ export function Home() {
               </Link>
             </div>
           )}
+
+          {/* Live counts rather than invented marketing numbers — these come
+              from the same listing query that feeds the section below. */}
+          <dl className="mx-auto mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-slate-100 pt-8">
+            <div>
+              <dt className="text-xs uppercase tracking-wide text-slate-400">Open roles</dt>
+              <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">
+                {data?.pagination.total ?? '—'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs uppercase tracking-wide text-slate-400">Hiring stages</dt>
+              <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">5</dd>
+            </div>
+            <div>
+              <dt className="text-xs uppercase tracking-wide text-slate-400">Applied instantly</dt>
+              <dd className="mt-1 text-2xl font-semibold text-slate-900">1 click</dd>
+            </div>
+          </dl>
         </div>
       </section>
 

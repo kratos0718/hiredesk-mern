@@ -81,7 +81,10 @@ export const recruiterStats = asyncHandler(async (req: Request, res: Response) =
       // Zero-fill so the UI always renders every stage, not just non-empty ones.
       pipeline: fillStatuses(pipeline),
       topJobs,
-      trend,
+      // Likewise for the chart: the aggregation only emits days that had at
+      // least one application, so a quiet month would render as two or three
+      // enormous bars instead of a sparse 30-day series.
+      trend: fillDays(trend, 30),
     },
   });
 });
@@ -124,6 +127,25 @@ function fillStatuses(rows: { _id: string; count: number }[]): Record<string, nu
   const base = Object.fromEntries(APPLICATION_STATUS.map((s) => [s, 0]));
   for (const row of rows) base[row._id] = row.count;
   return base;
+}
+
+/**
+ * Expands a sparse day-bucketed aggregation into a continuous series ending
+ * today, so the chart has one slot per day whether or not anything happened.
+ */
+function fillDays(rows: { _id: string; count: number }[], days: number) {
+  const counts = new Map(rows.map((r) => [r._id, r.count]));
+  const series: { _id: string; count: number }[] = [];
+
+  for (let i = days - 1; i >= 0; i--) {
+    const date = new Date();
+    date.setDate(date.getDate() - i);
+    // Matches the $dateToString format used in the pipeline above.
+    const key = date.toISOString().slice(0, 10);
+    series.push({ _id: key, count: counts.get(key) ?? 0 });
+  }
+
+  return series;
 }
 
 function daysAgo(n: number): Date {

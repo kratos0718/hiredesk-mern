@@ -46,7 +46,7 @@ export function CandidateDashboard() {
         <StatCard label="Offers" value={stats.pipeline.offered} />
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
         <section className="card p-6">
           <h2 className="text-sm font-semibold text-slate-900">Your pipeline</h2>
           <div className="mt-4 space-y-3">

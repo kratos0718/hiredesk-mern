@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
+import { formatDate } from '../lib/format';
 import { EmptyState, ErrorState, Spinner, StatCard, StatusBadge } from '../components/ui';
 import { APPLICATION_STATUSES, type RecruiterStats } from '../types';
 
@@ -25,6 +26,7 @@ export function RecruiterDashboard() {
   const stats = data.data;
   const maxPipeline = Math.max(1, ...Object.values(stats.pipeline));
   const maxTrend = Math.max(1, ...stats.trend.map((t) => t.count));
+  const totalInTrend = stats.trend.reduce((sum, t) => sum + t.count, 0);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -58,7 +60,7 @@ export function RecruiterDashboard() {
           />
         </div>
       ) : (
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
           <section className="card p-6">
             <h2 className="text-sm font-semibold text-slate-900">Candidate pipeline</h2>
             <div className="mt-4 space-y-3">
@@ -121,27 +123,47 @@ export function RecruiterDashboard() {
               Applications received (last 30 days)
             </h2>
 
-            {stats.trend.length === 0 ? (
+            {totalInTrend === 0 ? (
               <p className="mt-6 text-sm text-slate-500">
                 No applications in the last 30 days.
               </p>
             ) : (
-              // A lightweight inline bar chart — no charting dependency needed
-              // for a single 30-bucket series.
-              <div className="mt-6 flex h-32 items-end gap-1">
-                {stats.trend.map((point) => (
-                  <div
-                    key={point._id}
-                    className="group relative flex-1 rounded-t bg-brand-500/80 transition-colors hover:bg-brand-600"
-                    style={{ height: `${Math.max(6, (point.count / maxTrend) * 100)}%` }}
-                    title={`${point._id}: ${point.count} application${point.count === 1 ? '' : 's'}`}
-                  >
-                    <span className="sr-only">
-                      {point._id}: {point.count} applications
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <>
+                {/* A lightweight inline bar chart — no charting dependency is
+                    warranted for a single 30-bucket series. */}
+                <div className="mt-6 flex h-32 items-end gap-[3px]">
+                  {stats.trend.map((point) => (
+                    <div
+                      key={point._id}
+                      className="flex h-full flex-1 items-end"
+                      title={`${formatDate(point._id)}: ${point.count} application${
+                        point.count === 1 ? '' : 's'
+                      }`}
+                    >
+                      <div
+                        className={`w-full rounded-t transition-colors ${
+                          point.count === 0
+                            ? 'bg-slate-100'
+                            : 'bg-brand-500 hover:bg-brand-600'
+                        }`}
+                        // Zero days keep a 2px sliver as a baseline tick rather
+                        // than vanishing, which would leave gaps in the axis.
+                        style={{
+                          height: point.count === 0 ? '2px' : `${(point.count / maxTrend) * 100}%`,
+                        }}
+                      >
+                        <span className="sr-only">
+                          {point._id}: {point.count} applications
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-2 flex justify-between text-xs text-slate-400">
+                  <span>{formatDate(stats.trend[0]._id)}</span>
+                  <span>{formatDate(stats.trend[stats.trend.length - 1]._id)}</span>
+                </div>
+              </>
             )}
           </section>
         </div>

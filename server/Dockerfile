@@ -23,5 +23,5 @@ RUN mkdir -p uploads
 # Run as an unprivileged user rather than root.
 USER node
 
-EXPOSE 5000
+EXPOSE 4000
 CMD ["node", "dist/index.js"]

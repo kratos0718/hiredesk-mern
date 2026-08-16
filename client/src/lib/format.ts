@@ -46,3 +46,9 @@ export const STATUS_STYLES: Record<ApplicationStatus, string> = {
 export function titleCase(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
+
+/** "1 year", "3 years", "Fresher" — avoids the "1 yrs" that reads as a bug. */
+export function formatExperience(years: number): string {
+  if (years <= 0) return 'Fresher';
+  return `${years} ${years === 1 ? 'year' : 'years'} experience`;
+}

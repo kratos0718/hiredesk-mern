@@ -14,8 +14,38 @@ applicants, and move them through stages from a dashboard backed by MongoDB aggr
 
 ---
 
+## Screenshots
+
+| Job search with live filters | Job detail |
+| --- | --- |
+| ![Job search](docs/screenshots/02-jobs.png) | ![Job detail](docs/screenshots/04-job-detail.png) |
+
+| Recruiter hiring dashboard | Applicant pipeline |
+| --- | --- |
+| ![Recruiter dashboard](docs/screenshots/07-recruiter-dashboard.png) | ![Applicants](docs/screenshots/09-applicants.png) |
+
+| Candidate dashboard | Application tracking |
+| --- | --- |
+| ![Candidate dashboard](docs/screenshots/05-candidate-dashboard.png) | ![My applications](docs/screenshots/06-my-applications.png) |
+
+<details>
+<summary>More — landing page, job posting form, and mobile layout</summary>
+
+| Landing page | Post a job |
+| --- | --- |
+| ![Home](docs/screenshots/01-home.png) | ![Post a job](docs/screenshots/10-post-job.png) |
+
+| Manage postings | Mobile |
+| --- | --- |
+| ![My jobs](docs/screenshots/08-recruiter-jobs.png) | <img src="docs/screenshots/11-mobile-jobs.png" width="260" alt="Mobile job search"> |
+
+</details>
+
+---
+
 ## Contents
 
+- [Screenshots](#screenshots)
 - [What it does](#what-it-does)
 - [Architecture](#architecture)
 - [Running it locally](#running-it-locally)
@@ -63,7 +93,7 @@ to save the user a wasted navigation.
 │  Access token in memory · refresh token in httpOnly cookie  │
 └───────────────────────────┬─────────────────────────────────┘
                             │  REST over /api
-                            │  (Vite dev proxy → :5000)
+                            │  (Vite dev proxy → :4000)
 ┌───────────────────────────▼─────────────────────────────────┐
 │  Express 4 API (TypeScript, ESM)                            │
 │                                                             │
@@ -129,7 +159,7 @@ cp server/.env.example server/.env
 # 3. Load demo data (10 jobs, 8 users, 16 applications)
 npm run seed
 
-# 4. Start the API (:5000) and the client (:5173) together
+# 4. Start the API (:4000) and the client (:5173) together
 npm run dev
 ```
 
@@ -148,7 +178,7 @@ docker compose up --build
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | API and client together with live reload |
-| `npm run dev:server` | API only, on port 5000 |
+| `npm run dev:server` | API only, on port 4000 |
 | `npm run dev:client` | Client only, on port 5173 |
 | `npm test` | Server test suite (58 tests) |
 | `npm run build` | Typecheck and compile both workspaces |
@@ -168,7 +198,7 @@ half-configured server is worse than one that refuses to start.
 | `MONGO_URI` | yes | — | MongoDB connection string |
 | `JWT_ACCESS_SECRET` | yes | — | Signs 15-minute access tokens (min 16 chars) |
 | `JWT_REFRESH_SECRET` | yes | — | Signs 7-day refresh tokens (min 16 chars) |
-| `PORT` | no | `5000` | API port |
+| `PORT` | no | `4000` | API port |
 | `NODE_ENV` | no | `development` | `development` \| `test` \| `production` |
 | `ACCESS_TOKEN_TTL` | no | `15m` | Access token lifetime |
 | `REFRESH_TOKEN_TTL` | no | `7d` | Refresh token lifetime |

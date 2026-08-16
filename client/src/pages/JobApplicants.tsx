@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiRequestError, getAccessToken, toQuery } from '../lib/api';
-import { formatDate } from '../lib/format';
+import { formatDate, formatExperience } from '../lib/format';
 import {
   EmptyState,
   ErrorState,
@@ -192,7 +192,7 @@ function ApplicantCard({
           <p className="mt-1 text-xs text-slate-500">
             {candidate?.email}
             {candidate?.location && ` · ${candidate.location}`}
-            {candidate ? ` · ${candidate.experienceYears} yrs experience` : ''}
+            {candidate ? ` · ${formatExperience(candidate.experienceYears)}` : ''}
           </p>
         </div>
         <StatusBadge status={application.status} />

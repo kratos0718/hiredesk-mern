@@ -46,13 +46,16 @@ export function Navbar() {
 
           {(user?.role === 'recruiter' || user?.role === 'admin') && (
             <>
-              <NavLink to="/recruiter" className={linkClass}>
+              {/* `end` matters on these three: without it NavLink treats the
+                  path as a prefix, so /recruiter would stay highlighted on
+                  /recruiter/jobs and two tabs would look active at once. */}
+              <NavLink to="/recruiter" end className={linkClass}>
                 Dashboard
               </NavLink>
-              <NavLink to="/recruiter/jobs" className={linkClass}>
+              <NavLink to="/recruiter/jobs" end className={linkClass}>
                 My Jobs
               </NavLink>
-              <NavLink to="/recruiter/jobs/new" className={linkClass}>
+              <NavLink to="/recruiter/jobs/new" end className={linkClass}>
                 Post a Job
               </NavLink>
             </>

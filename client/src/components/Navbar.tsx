@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { Wordmark } from './Logo';
 
 export function Navbar() {
   const { user, logout } = useAuth();
@@ -18,11 +19,8 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-        <Link to="/" className="flex items-center gap-2 text-lg font-bold text-slate-900">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-sm text-white">
-            HD
-          </span>
-          HireDesk
+        <Link to="/" aria-label="HireDesk home">
+          <Wordmark />
         </Link>
 
         <nav className="flex items-center gap-1">

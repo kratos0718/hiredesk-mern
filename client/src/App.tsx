@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
+import { Wordmark } from './components/Logo';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { Home } from './pages/Home';
 import { Jobs } from './pages/Jobs';
@@ -58,12 +59,7 @@ export default function App() {
         <div className="mx-auto max-w-6xl px-4 py-10">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="max-w-md">
-              <div className="flex items-center gap-2">
-                <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand-600 text-xs font-bold text-white">
-                  HD
-                </span>
-                <span className="font-semibold text-slate-900">HireDesk</span>
-              </div>
+              <Wordmark size="sm" />
               <p className="mt-3 text-sm leading-relaxed text-slate-500">
                 A job portal and applicant tracking system built with MongoDB, Express, React and
                 Node.js. Full-text job search, role-based access, a validated application pipeline,

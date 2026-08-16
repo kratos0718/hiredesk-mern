@@ -14,10 +14,26 @@ import { createApp } from '../server/dist/app.js';
 const globalRef = globalThis;
 globalRef.__hiredesk ??= { conn: null, app: null };
 
+// mongoose readyState: 0 disconnected · 1 connected · 2 connecting · 3 disconnecting
 async function connect() {
-  if (mongoose.connection.readyState === 1) return;
+  const { connection } = mongoose;
 
-  globalRef.__hiredesk.conn ??= mongoose.connect(process.env.MONGO_URI, {
+  if (connection.readyState === 1) return;
+
+  // Already dialling — join that attempt rather than starting a second one.
+  if (connection.readyState === 2) {
+    await connection.asPromise();
+    return;
+  }
+
+  /*
+   * Reaching here means the connection is down. The cached promise cannot be
+   * reused: it resolved successfully for a connection that has since dropped
+   * (Atlas closes idle sockets, and a frozen container's socket dies with it).
+   * Awaiting a stale resolved promise returns instantly and hands the request
+   * a dead connection, so a fresh attempt is started instead.
+   */
+  globalRef.__hiredesk.conn = mongoose.connect(process.env.MONGO_URI, {
     serverSelectionTimeoutMS: 10_000,
     // Serverless containers are short-lived and numerous; a small pool per
     // container keeps the total under the Atlas free-tier cap.
@@ -27,8 +43,7 @@ async function connect() {
   try {
     await globalRef.__hiredesk.conn;
   } catch (err) {
-    // Clear the cached promise so the next request retries instead of
-    // permanently reusing a rejected connection.
+    // Clear it so the next request retries instead of reusing a rejection.
     globalRef.__hiredesk.conn = null;
     throw err;
   }

@@ -6,6 +6,15 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 ![Tests](https://img.shields.io/badge/tests-63%20passing-success)
 
+### 🔗 [Live demo — hiredesk-weld.vercel.app](https://hiredesk-weld.vercel.app)
+
+Sign in with a demo account (the login page has one-click buttons for both):
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Candidate | `abhinav@example.com` | `Password123` |
+| Recruiter | `priya@techcorp.in` | `Password123` |
+
 A job portal and applicant tracking system built on the MERN stack. Candidates search and apply
 for roles and track every application through the hiring pipeline; recruiters post jobs, review
 applicants, and move them through stages from a dashboard backed by MongoDB aggregations.
@@ -45,6 +54,7 @@ applicants, and move them through stages from a dashboard backed by MongoDB aggr
 
 ## Contents
 
+- [Live demo](#-live-demo--hiredesk-weldvercelapp)
 - [Screenshots](#screenshots)
 - [What it does](#what-it-does)
 - [Architecture](#architecture)
@@ -478,3 +488,9 @@ vercel --prod
 
 Because the SPA and API share one origin, no `CLIENT_ORIGIN` value is needed in this setup and the
 refresh cookie is same-site by default.
+
+Atlas needs `0.0.0.0/0` in its Network Access list: serverless functions connect from rotating IPs,
+so an allow-list of specific addresses will not work.
+
+The live demo is seeded with shared accounts that anyone can sign into, so its data drifts as people
+try it. `npm run seed` against the same `MONGO_URI` resets it to a clean state.

@@ -397,7 +397,7 @@ sequence would double the latency of every page load.
 throwaway filesystem, so a resume written during an upload would not exist when a recruiter later
 clicked Download. Multer buffers the file in memory and it is stored on the application document,
 with the binary marked `select: false` so listing applicants never drags megabytes of PDF through
-the query — only the download route asks for it. declared MIME type is allowlisted, size is capped (which is
+the query — only the download route asks for it. Declared MIME type is allowlisted, size is capped (which is
 also what makes buffering in memory safe), and the filename is reduced to its base name so a
 crafted upload cannot inject a path into the `Content-Disposition` header.
 

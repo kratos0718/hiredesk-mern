@@ -81,7 +81,7 @@ export function Login() {
         </form>
 
         <div className="mt-6 rounded-lg bg-slate-50 p-4">
-          <p className="text-xs font-medium text-slate-600">Demo accounts (after running the seed)</p>
+          <p className="text-xs font-medium text-slate-600">Demo accounts, shared by everyone. Please don&apos;t upload a real resume.</p>
           <div className="mt-2 flex gap-2">
             <button
               type="button"

@@ -13,6 +13,7 @@
  */
 import mongoose from 'mongoose';
 import { connectDB, disconnectDB } from './config/db.js';
+import { dbName } from './config/env.js';
 import { User } from './models/User.js';
 import { Job, type JobType, type WorkMode } from './models/Job.js';
 import { Application, type ApplicationStatus } from './models/Application.js';
@@ -312,14 +313,17 @@ async function seed() {
     )),
   ];
 
-  const admin = await User.create({
-    name: 'Admin',
-    email: 'admin@hiredesk.dev',
-    password: PASSWORD,
-    role: 'admin',
-  });
+  // The password is public, and an admin can read every uploaded resume, so the hosted demo gets no admin.
+  const admin = dbName
+    ? null
+    : await User.create({
+        name: 'Admin',
+        email: 'admin@hiredesk.dev',
+        password: PASSWORD,
+        role: 'admin',
+      });
 
-  console.log(`[seed] created ${recruiters.length + candidates.length + 1} users`);
+  console.log(`[seed] created ${recruiters.length + candidates.length + (admin ? 1 : 0)} users`);
 
   // Every company posts most roles, giving ~35 listings across 5 employers so
   // search, filters and pagination all have something to work with.
@@ -430,8 +434,7 @@ async function seed() {
 
   Candidate   ${demoCandidate.email}   / ${PASSWORD}
   Recruiter   ${recruiters[0].email}   / ${PASSWORD}
-  Admin       ${admin.email}       / ${PASSWORD}
-`);
+${admin ? `  Admin       ${admin.email}       / ${PASSWORD}\n` : ''}`);
 
   await disconnectDB();
 }

@@ -20,8 +20,12 @@ const envSchema = z.object({
 // Tests boot the app without a .env file, so fall back to throwaway values there.
 const isTest = process.env.NODE_ENV === 'test' || process.env.VITEST === 'true';
 
+// Vercel's MongoDB integration sets MONGODB_URI and keeps it current, so it wins over a pasted MONGO_URI.
+const managedUri = isTest ? undefined : process.env.MONGODB_URI;
+
 const parsed = envSchema.safeParse({
   ...process.env,
+  ...(managedUri ? { MONGO_URI: managedUri } : {}),
   ...(isTest
     ? {
         NODE_ENV: 'test',
@@ -40,4 +44,6 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+// That address names no database and its cluster can hold other apps' data, so this app names its own.
+export const dbName = managedUri ? 'hiredesk' : undefined;
 export const isProduction = env.NODE_ENV === 'production';

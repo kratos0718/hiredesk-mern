@@ -10,6 +10,7 @@
  */
 import mongoose from 'mongoose';
 import { createApp } from '../server/dist/app.js';
+import { dbName, env } from '../server/dist/config/env.js';
 
 const globalRef = globalThis;
 globalRef.__hiredesk ??= { conn: null, app: null };
@@ -33,7 +34,8 @@ async function connect() {
    * Awaiting a stale resolved promise returns instantly and hands the request
    * a dead connection, so a fresh attempt is started instead.
    */
-  globalRef.__hiredesk.conn = mongoose.connect(process.env.MONGO_URI, {
+  globalRef.__hiredesk.conn = mongoose.connect(env.MONGO_URI, {
+    ...(dbName ? { dbName } : {}),
     serverSelectionTimeoutMS: 10_000,
     // Serverless containers are short-lived and numerous; a small pool per
     // container keeps the total under the Atlas free-tier cap.

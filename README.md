@@ -208,6 +208,7 @@ half-configured server is worse than one that refuses to start.
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
 | `MONGO_URI` | yes | — | MongoDB connection string |
+| `MONGODB_URI` | no | — | Set by Vercel's MongoDB integration. Used instead of `MONGO_URI`, with a database named `hiredesk` |
 | `JWT_ACCESS_SECRET` | yes | — | Signs 15-minute access tokens (min 16 chars) |
 | `JWT_REFRESH_SECRET` | yes | — | Signs 7-day refresh tokens (min 16 chars) |
 | `PORT` | no | `4000` | API port |

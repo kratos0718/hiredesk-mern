@@ -6,9 +6,11 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 ![Tests](https://img.shields.io/badge/tests-63%20passing-success)
 
-### 🔗 [Live demo — hiredesk-weld.vercel.app](https://hiredesk-weld.vercel.app)
+### Demo
 
-Sign in with a demo account (the login page has one-click buttons for both):
+The hosted demo is offline at the moment because its database is unavailable. The screenshots below show the app, and it runs locally with sample data: see [Running it locally](#running-it-locally).
+
+Demo accounts in the sample data:
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -54,7 +56,7 @@ applicants, and move them through stages from a dashboard backed by MongoDB aggr
 
 ## Contents
 
-- [Live demo](#-live-demo--hiredesk-weldvercelapp)
+- [Demo](#demo)
 - [Screenshots](#screenshots)
 - [What it does](#what-it-does)
 - [Architecture](#architecture)
